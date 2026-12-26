@@ -11,7 +11,7 @@ tasks:
     cmd: go run ./cmd/mindpi
     silent: true
   build:
-    cmd: go build -ldflags="-s -w -X main.version=v1.0.0" -trimpath -o ./bin/mindpi ./cmd/mindpi
+    cmd: go build -ldflags="-s -w -X main.version=dev" -trimpath -o ./bin/mindpi ./cmd/mindpi
     silent: true
   package:
     desc: Create deb, rpm, apk and tar.gz

@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: "3"
+
+tasks:
+  default:
+    desc: List all tasks
+    cmd: task --list-all
+    silent: true
+  run:
+    cmd: go run ./cmd/mindpi
+    silent: true
+  build:
+    cmd: go build -ldflags="-s -w -X main.version=v1.0.0" -trimpath -o ./bin/mindpi ./cmd/mindpi
+    silent: true
+  package:
+    desc: Create deb, rpm, apk and tar.gz
+    cmds:
+      - goreleaser release --snapshot --clean
+    silent: true
+  new-tag:
+    desc: Create and push a new git tag (auto-increments patch if TAG is omitted)
+    cmds:
+      - |
+        TAG="{{.TAG}}"
+        if [ -z "$TAG" ]; then
+          LATEST=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          PREFIX=""
+          case "$LATEST" in
+            v*) PREFIX="v"; LATEST="${LATEST#v}" ;;
+          esac
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST"
+          PATCH=$((PATCH + 1))
+          TAG="${PREFIX}${MAJOR}.${MINOR}.${PATCH}"
+        fi
+        echo "Creating tag: $TAG"
+        git tag -a "$TAG" -m "Release $TAG"
+        git push origin "$TAG"
+  release:
+    desc: Publish release with GoReleaser
+    cmds:
+      - GITHUB_TOKEN=$(gh auth token) goreleaser release --clean

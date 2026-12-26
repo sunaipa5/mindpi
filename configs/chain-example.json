@@ -1,0 +1,38 @@
+{
+  "listen": "127.0.0.1:5590",
+  "strategy": {
+    "type": "chain",
+    "chain": ["snifrag", "split"],
+    "snifrag": {
+      "delay_ms": 1,
+      "fallback_pos": 2
+    },
+    "split": {
+      "positions": [2],
+      "delay_ms": 1
+    },
+    "frag": {
+      "min": 1,
+      "max": 5,
+      "delay_ms": 2,
+      "budget": 1024
+    }
+  },
+  "dns": {
+    "mode": "doh",
+    "timeout_ms": 5000,
+    "doh": {
+      "url": "https://dns.quad9.net/dns-query",
+      "sni": "dns.quad9.net",
+      "bootstrap_ip": "9.9.9.9"
+    },
+    "dot": {
+      "addr": "9.9.9.9:853",
+      "sni": "dns.quad9.net",
+      "bootstrap_ip": "9.9.9.9"
+    },
+    "plain": {
+      "server": "9.9.9.9:53"
+    }
+  }
+}

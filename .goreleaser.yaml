@@ -1,0 +1,71 @@
+version: 2
+
+project_name: mindpi
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: mindpi
+    main: ./cmd/mindpi
+    binary: mindpi
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - "-X main.version={{ if .IsSnapshot }}{{ .Version }}-dev{{ else }}{{ .Version }}{{ end }}"
+
+archives:
+  - id: default-archive
+    ids:
+      - mindpi
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+nfpms:
+  - id: linux-packages
+    package_name: mindpi
+    ids:
+      - mindpi
+    vendor: Sunaipa
+    homepage: https://github.com/sunaipa5/mindpi
+    maintainer: Sunaipa
+    description: >-
+      Minimal userspace SOCKS5 and HTTP anti-DPI proxy written in Go.
+      Multiplexes both protocols on a single TCP port and supports stream-level
+      evasion strategies with configurable DNS resolution (system, DoH, DoT, plain).
+    license: MIT
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/bin
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
